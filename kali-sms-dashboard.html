@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kali SMS Intel — Kenya</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;--bg2:#111;--bg3:#161616;--surface:#1c1c1c;--surface2:#222;
+  --border:#2a2a2a;--border2:#333;
+  --green:#00e676;--green2:#00c853;--green-dim:rgba(0,230,118,0.07);
+  --red:#ff5252;--yellow:#ffd740;--blue:#448aff;--orange:#ff9100;
+  --text:#e2e2e2;--text2:#888;--text3:#444;
+  --mono:'Fira Code',monospace;--sans:'Barlow',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.025) 3px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:9999}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:28px;height:28px;background:linear-gradient(135deg,#1565c0,#0d47a1);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.brand-name{font-family:var(--mono);font-size:0.8rem;color:var(--green);letter-spacing:1px}
+.brand-name em{color:var(--text3);font-style:normal}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
+.chip{background:var(--green-dim);border:1px solid rgba(0,230,118,0.15);color:var(--green);font-family:var(--mono);font-size:0.65rem;padding:2px 9px;border-radius:20px;letter-spacing:1px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.tabnav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none}
+.tabnav::-webkit-scrollbar{display:none}
+.tab{padding:12px 20px;font-family:var(--mono);font-size:0.75rem;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.15s;display:flex;align-items:center;gap:6px;user-select:none}
+.tab:hover{color:var(--text2);background:rgba(255,255,255,0.02)}
+.tab.active{color:var(--green);border-bottom-color:var(--green);background:var(--green-dim)}
+.page{max-width:980px;margin:0 auto;padding:22px 16px 60px}
+.panel{display:none}.panel.active{display:block}
+.sec{margin-bottom:22px}
+.sec-head{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sec-title{font-weight:600;font-size:0.95rem}
+.sec-badge{font-family:var(--mono);font-size:0.65rem;padding:2px 8px;border-radius:4px;border:1px solid}
+.sec-badge.g{color:var(--green);border-color:rgba(0,230,118,0.2);background:var(--green-dim)}
+.sec-badge.r{color:var(--red);border-color:rgba(255,82,82,0.2);background:rgba(255,82,82,0.06)}
+.sec-badge.b{color:var(--blue);border-color:rgba(68,138,255,0.2);background:rgba(68,138,255,0.06)}
+.sec-badge.y{color:var(--yellow);border-color:rgba(255,215,64,0.2);background:rgba(255,215,64,0.06)}
+.sec-right{margin-left:auto;font-family:var(--mono);font-size:0.68rem;color:var(--text3)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:16px;margin-bottom:14px}
+.card-label{font-family:var(--mono);font-size:0.68rem;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.5px}
+.terminal{background:#080808;border:1px solid var(--border);border-radius:6px;padding:14px 16px;font-family:var(--mono);font-size:0.76rem;line-height:1.8;overflow-x:auto;position:relative;margin-bottom:10px}
+.p{color:var(--green)}.c{color:var(--text)}.cm{color:var(--text3)}.o{color:var(--text2)}.hl{color:var(--yellow)}.er{color:var(--red)}.bl{color:var(--blue)}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);font-family:var(--mono);font-size:0.62rem;padding:3px 9px;border-radius:3px;cursor:pointer;transition:all 0.15s}
+.copy-btn:hover{color:var(--green);border-color:var(--green)}
+.frow{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.fg{flex:1;min-width:180px}
+.flabel{display:block;font-family:var(--mono);font-size:0.68rem;color:var(--text3);margin-bottom:5px;letter-spacing:0.5px}
+.finput,.fselect{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:5px;color:var(--text);font-family:var(--mono);font-size:0.85rem;padding:9px 12px;outline:none;transition:border-color 0.15s}
+.finput:focus,.fselect:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(0,230,118,0.07)}
+.finput::placeholder{color:var(--text3)}
+.fselect option{background:var(--bg3)}
+.btn{font-family:var(--mono);font-size:0.75rem;padding:9px 18px;border-radius:5px;border:none;cursor:pointer;transition:all 0.15s;letter-spacing:0.5px;display:inline-flex;align-items:center;gap:7px}
+.btn-g{background:var(--green);color:#000;font-weight:700}
+.btn-g:hover{background:var(--green2)}
+.btn-g:disabled{background:#1a3d2b;color:#2a6644;cursor:not-allowed}
+.btn-o{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-o:hover{border-color:var(--green);color:var(--green)}
+.btn-r{background:transparent;border:1px solid rgba(255,82,82,0.25);color:var(--red)}
+.btn-r:hover{background:rgba(255,82,82,0.08)}
+.brow{display:flex;gap:8px;flex-wrap:wrap}
+.dropzone{border:2px dashed var(--border2);border-radius:7px;padding:36px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--bg3);position:relative}
+.dropzone:hover,.dropzone.drag{border-color:var(--green);background:var(--green-dim)}
+.dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dz-icon{font-size:2.2rem;margin-bottom:8px}
+.dz-title{font-weight:600;margin-bottom:4px}
+.dz-sub{font-size:0.78rem;color:var(--text3);font-family:var(--mono)}
+.tbl-wrap{overflow-x:auto;border-radius:6px;border:1px solid var(--border);max-height:420px;overflow-y:auto}
+.tbl-wrap::-webkit-scrollbar{width:6px;height:6px}
+.tbl-wrap::-webkit-scrollbar-track{background:var(--bg)}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:0.8rem}
+thead{position:sticky;top:0;background:var(--surface2);z-index:10}
+th{padding:9px 13px;text-align:left;font-family:var(--mono);font-size:0.65rem;color:var(--text3);font-weight:500;letter-spacing:0.5px;white-space:nowrap}
+td{padding:9px 13px;border-top:1px solid var(--border);vertical-align:top;line-height:1.45}
+tr:hover td{background:rgba(255,255,255,0.018)}
+.mono{font-family:var(--mono);font-size:0.75rem}
+.trunc{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.oitem{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:11px 14px}
+.okey{font-family:var(--mono);font-size:0.62rem;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px}
+.oval{font-weight:600;font-size:0.88rem;word-break:break-all}
+.oval.g{color:var(--green)}.oval.y{color:var(--yellow)}.oval.r{color:var(--red)}.oval.b{color:var(--blue)}.oval.o{color:var(--orange)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 14px}
+.stat-l{font-family:var(--mono);font-size:0.62rem;color:var(--text3);margin-bottom:3px}
+.stat-v{font-family:var(--mono);font-size:1.3rem;font-weight:600;color:var(--text)}
+.stat-v.g{color:var(--green)}.stat-v.b{color:var(--blue)}.stat-v.y{color:var(--yellow)}
+.alert{padding:10px 14px;border-radius:5px;font-size:0.8rem;margin-bottom:12px;font-family:var(--mono);display:flex;align-items:center;gap:8px}
+.alert.info{background:rgba(68,138,255,0.08);border:1px solid rgba(68,138,255,0.2);color:var(--blue)}
+.alert.warn{background:rgba(255,215,64,0.07);border:1px solid rgba(255,215,64,0.2);color:var(--yellow)}
+.alert.ok{background:var(--green-dim);border:1px solid rgba(0,230,118,0.2);color:var(--green)}
+.alert.err{background:rgba(255,82,82,0.07);border:1px solid rgba(255,82,82,0.2);color:var(--red)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--green);border-radius:50%;animation:sp 0.6s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-family:var(--mono);font-size:0.78rem;padding:10px 16px;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,0.5);z-index:9000;transform:translateY(60px);opacity:0;transition:all 0.22s}
+.toast.show{transform:translateY(0);opacity:1}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.tool-card{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:14px;cursor:pointer;transition:border-color 0.15s}
+.tool-card:hover{border-color:rgba(0,230,118,0.25)}
+.tool-card.open{border-color:var(--green)}
+.tool-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tool-name{font-family:var(--mono);font-weight:600;font-size:0.85rem;color:var(--green)}
+.tool-body{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.tool-card.open .tool-body{display:block}
+.tool-desc{font-size:0.8rem;color:var(--text2);line-height:1.45}
+mark{background:#3d3200;color:var(--yellow);border-radius:2px;padding:0 2px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🐉</div>
+    <div class="brand-name">kali<em>@</em>sms-intel <em>— </em>Kenya +254</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-dot"></div>
+    <span class="chip">LIVE</span>
+  </div>
+</div>
+
+<div class="tabnav">
+  <div class="tab active" onclick="switchTab('forensics',this)">🔬 Forensics</div>
+  <div class="tab" onclick="switchTab('osint',this)">🔍 OSINT</div>
+  <div class="tab" onclick="switchTab('tools',this)">🛠 Kali Tools</div>
+  <div class="tab" onclick="switchTab('report',this)">📋 Report</div>
+</div>
+
+<div class="page">
+
+<!-- ── TAB: FORENSICS ── -->
+<div id="tab-forensics" class="panel active">
+  <div class="stats">
+    <div class="stat"><div class="stat-l">Total SMS</div><div class="stat-v g" id="s-total">0</div></div>
+    <div class="stat"><div class="stat-l">Sent</div><div class="stat-v y" id="s-sent">0</div></div>
+    <div class="stat"><div class="stat-l">Received</div><div class="stat-v b" id="s-recv">0</div></div>
+    <div class="stat"><div class="stat-l">Contacts</div><div class="stat-v" id="s-contacts">0</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Load Android SMS Database</div>
+      <span class="sec-badge g">REAL SQLITE PARSER</span>
+    </div>
+    <div class="alert info">ℹ Drop your <strong>mmssms.db</strong> file extracted from your Android device via ADB. See the Kali Tools tab for extraction commands.</div>
+    <div class="dropzone" id="dropzone" ondragover="dzOver(event)" ondragleave="dzLeave()" ondrop="dzDrop(event)">
+      <input type="file" accept=".db,.sqlite,.sqlite3" onchange="loadFile(this.files[0])">
+      <div class="dz-icon">📂</div>
+      <div class="dz-title">Drop mmssms.db here</div>
+      <div class="dz-sub">or click to browse — .db / .sqlite files accepted</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Search Messages</div>
+      <div class="sec-right" id="filt-count">0 results</div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="flabel">Search (digits / keyword)</label>
+        <input class="finput" id="f-search" type="text" placeholder="0712... or MPESA or any word" oninput="filterSMS()">
+      </div>
+      <div class="fg" style="max-width:150px">
+        <label class="flabel">Direction</label>
+        <select class="fselect" id="f-dir" onchange="filterSMS()">
+          <option value="all">All</option>
+          <option value="2">Sent</option>
+          <option value="1">Received</option>
+        </select>
+      </div>
+      <div class="fg" style="max-width:150px">
+        <label class="flabel">Sort</label>
+        <select class="fselect" id="f-sort" onchange="filterSMS()">
+          <option value="desc">Newest first</option>
+          <option value="asc">Oldest first</option>
+        </select>
+      </div>
+    </div>
+    <div id="alert-box"></div>
+  </div>
+
+  <div class="sec">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Dir</th><th>Address</th><th>Date / Time (EAT)</th><th>Message</th><th>Thread</th></tr></thead>
+        <tbody id="sms-body"><tr><td colspan="6" style="text-align:center;color:var(--text3);padding:40px;font-family:var(--mono);font-size:0.75rem">Load a .db file above to begin...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="brow" style="margin-top:10px">
+      <button class="btn btn-o" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-o" onclick="exportJSON()">⬇ Export JSON</button>
+      <button class="btn btn-r" onclick="clearDB()">✕ Clear</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">ADB Extraction Commands</div><span class="sec-badge y">KALI TERMINAL</span></div>
+    <div class="card">
+      <div class="card-label">Connect device & pull SMS database</div>
+      <div class="terminal">
+        <button class="copy-btn" onclick="copyBlock(this)">copy</button>
+        <div><span class="cm"># 1. Check connected device</span></div>
+        <div><span class="p">└─$ </span><span class="c">adb devices</span></div>
+        <div><span class="cm"># 2. Enable root (requires rooted device)</span></div>
+        <div><span class="p">└─$ </span><span class="c">adb root</span></div>
+        <div><span class="cm"># 3. Pull the SMS database</span></div>
+        <div><span class="p">└─$ </span><span class="c">adb pull /data/data/com.android.providers.telephony/databases/mmssms.db ./mmssms.db</span></div>
+        <div><span class="cm"># 4. Drop the file above into this app</span></div>
+      </div>
+      <div class="card-label" style="margin-top:10px">No root? Use Android Backup</div>
+      <div class="terminal">
+        <button class="copy-btn" onclick="copyBlock(this)">copy</button>
+        <div><span class="p">└─$ </span><span class="c">adb backup -noapk com.android.providers.telephony -f sms.ab</span></div>
+        <div><span class="p">└─$ </span><span class="c">java -jar abe.jar unpack sms.ab sms.tar</span></div>
+        <div><span class="p">└─$ </span><span class="c">tar xf sms.tar && find . -name "mmssms.db"</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB: OSINT ── -->
+<div id="tab-osint" class="panel">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Kenya Phone Number Intelligence</div>
+      <span class="sec-badge g">OSINT</span>
+    </div>
+    <div class="alert warn">⚠ Use only on numbers you own or have explicit permission to investigate.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Target Number</div>
+    <div class="frow">
+      <div class="fg">
+        <label class="flabel">Phone Number (digits only)</label>
+        <input class="finput" id="osint-num" type="text" inputmode="numeric" placeholder="0712345678 or 254712345678" maxlength="15">
+      </div>
+      <div class="fg" style="max-width:220px">
+        <label class="flabel">NumVerify API Key <a href="https://numverify.com" target="_blank" style="color:var(--blue);font-size:0.62rem">get free key</a></label>
+        <input class="finput" id="osint-key" type="text" placeholder="optional — enhances results">
+      </div>
+    </div>
+    <div class="brow">
+      <button class="btn btn-g" id="osint-btn" onclick="runOSINT()">▶ Run Analysis</button>
+      <button class="btn btn-o" onclick="clearOSINT()">✕ Clear</button>
+    </div>
+  </div>
+
+  <div id="osint-result" style="display:none">
+    <div class="sec-head" style="margin-top:4px">
+      <div class="sec-title">Results</div>
+      <span class="sec-badge g">COMPLETE</span>
+    </div>
+    <div class="ogrid" id="osint-grid"></div>
+    <div class="card" style="margin-top:14px">
+      <div class="card-label">Carrier Intel — Kenya MNC Database</div>
+      <div id="carrier-detail"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Number Format Variations</div>
+      <div id="format-vars"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Open Source Lookup Links</div>
+      <div id="osint-links"></div>
+    </div>
+    <div class="brow" style="margin-top:10px">
+      <button class="btn btn-o" onclick="addToReport('osint')">+ Add to Report</button>
+      <button class="btn btn-o" onclick="exportOSINT()">⬇ Export JSON</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── TAB: KALI TOOLS ── -->
+<div id="tab-tools" class="panel">
+  <div class="sec">
+    <div class="sec-head">
+      <div class="sec-title">Kali Linux — Mobile Forensics & SMS Toolkit</div>
+      <span class="sec-badge y">REAL COMMANDS</span>
+    </div>
+    <div class="alert info">ℹ Click any tool card to expand. Copy commands directly to your Kali terminal.</div>
+  </div>
+  <div class="tool-grid" id="tool-grid"></div>
+</div>
+
+<!-- ── TAB: REPORT ── -->
+<div id="tab-report" class="panel">
+  <div class="sec">
+    <div class="sec-head"><div class="sec-title">Investigation Report</div><span class="sec-badge b">LIVE</span></div>
+  </div>
+  <div class="card">
+    <div class="card-label">Case Details</div>
+    <div class="frow">
+      <div class="fg"><label class="flabel">Case Reference</label><input class="finput" id="r-case" placeholder="KE-SMS-2025-001"></div>
+      <div class="fg"><label class="flabel">Investigator</label><input class="finput" id="r-inv" placeholder="Your name"></div>
+      <div class="fg" style="max-width:160px"><label class="flabel">Date</label><input class="finput" id="r-date" type="date"></div>
+    </div>
+    <div class="fg" style="margin-bottom:12px"><label class="flabel">Notes</label><textarea class="finput" id="r-notes" rows="3" style="resize:vertical;line-height:1.5" placeholder="Summary, observations..."></textarea></div>
+    <div class="brow">
+      <button class="btn btn-g" onclick="generateReport()">⬇ Download Report</button>
+      <button class="btn btn-o" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div id="report-sections"></div>
+</div>
+
+</div><!-- .page -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Globals ──
+let allSMS = [], filteredSMS = [], SQL = null, lastOSINT = null;
+const reportSections = [];
+
+// ── Init SQL.js ──
+initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}` })
+  .then(s => { SQL = s; toast('✓ SQLite engine ready'); })
+  .catch(() => toast('⚠ SQLite failed to load'));
+
+// ── Tabs ──
+function switchTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ── Dropzone ──
+function dzOver(e) { e.preventDefault(); document.getElementById('dropzone').classList.add('drag'); }
+function dzLeave() { document.getElementById('dropzone').classList.remove('drag'); }
+function dzDrop(e) { e.preventDefault(); document.getElementById('dropzone').classList.remove('drag'); if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]); }
+
+function loadFile(file) {
+  if (!file) return;
+  if (!SQL) { toast('SQLite not ready, wait a moment'); return; }
+  setAlert('info', '<span class="spin"></span> Parsing ' + file.name + ' (' + (file.size/1024).toFixed(1) + ' KB)...');
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const db = new SQL.Database(new Uint8Array(e.target.result));
+      parseDB(db, file.name);
+    } catch(err) { setAlert('err', '✕ Parse error: ' + err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseDB(db, fname) {
+  allSMS = [];
+  const meta = db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0];
+  if (!meta) { setAlert('err', '✕ No tables found'); return; }
+  const tables = meta.values.map(r => r[0]);
+
+  let rows = [], cols = [];
+  if (tables.includes('sms')) {
+    try {
+      const r = db.exec("SELECT _id,address,date,type,body,thread_id FROM sms LIMIT 10000");
+      if (r[0]) { rows = r[0].values; cols = r[0].columns; }
+    } catch(e) {
+      try {
+        const r = db.exec("SELECT * FROM sms LIMIT 10000");
+        if (r[0]) { rows = r[0].values; cols = r[0].columns; }
+      } catch(e2) {}
+    }
+  } else {
+    for (const t of tables) {
+      try {
+        const r = db.exec(`SELECT * FROM ${t} LIMIT 10000`);
+        if (r[0] && r[0].values.length > 0) { rows = r[0].values; cols = r[0].columns; break; }
+      } catch(e) {}
+    }
+  }
+
+  if (!rows.length) { setAlert('warn', '⚠ No rows found. Tables: ' + tables.join(', ')); return; }
+
+  // Map columns flexibly
+  const ci = name => cols.findIndex(c => c.toLowerCase().includes(name));
+  const iAddr = ci('address') >= 0 ? ci('address') : 1;
+  const iDate = ci('date') >= 0 ? ci('date') : 2;
+  const iType = ci('type') >= 0 ? ci('type') : 3;
+  const iBody = ci('body') >= 0 ? ci('body') : 4;
+  const iThrd = ci('thread') >= 0 ? ci('thread') : 5;
+
+  allSMS = rows.map((r, i) => ({
+    id: r[0] || i,
+    address: String(r[iAddr] || '').trim(),
+    date: r[iDate] ? new Date(Number(r[iDate]) > 9999999999 ? Number(r[iDate]) : Number(r[iDate]) * 1000) : null,
+    type: Number(r[iType]) || 0,
+    body: String(r[iBody] || ''),
+    thread: r[iThrd] || ''
+  }));
+
+  filterSMS();
+  setAlert('ok', '✓ Parsed ' + allSMS.length + ' messages from ' + fname + ' | Tables: ' + tables.join(', '));
+  updateStats();
+  toast('✓ ' + allSMS.length + ' messages loaded');
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = allSMS.length;
+  document.getElementById('s-sent').textContent = allSMS.filter(s => s.type === 2).length;
+  document.getElementById('s-recv').textContent = allSMS.filter(s => s.type === 1).length;
+  const phones = new Set(allSMS.map(s => s.address.replace(/\D/g,'')).filter(p => p.length >= 7));
+  document.getElementById('s-contacts').textContent = phones.size;
+}
+
+function filterSMS() {
+  const q = document.getElementById('f-search').value.trim().toLowerCase();
+  const dir = document.getElementById('f-dir').value;
+  const sort = document.getElementById('f-sort').value;
+  filteredSMS = allSMS.filter(s => {
+    if (dir !== 'all' && s.type !== Number(dir)) return false;
+    if (!q) return true;
+    const dq = q.replace(/\D/g,'');
+    return (dq && s.address.replace(/\D/g,'').includes(dq)) ||
+           s.address.toLowerCase().includes(q) ||
+           s.body.toLowerCase().includes(q);
+  });
+  if (sort === 'asc') filteredSMS.sort((a,b)=>(a.date||0)-(b.date||0));
+  else filteredSMS.sort((a,b)=>(b.date||0)-(a.date||0));
+  document.getElementById('filt-count').textContent = filteredSMS.length + ' results';
+  renderTable();
+}
+
+function renderTable() {
+  const q = document.getElementById('f-search').value.trim().toLowerCase();
+  const tbody = document.getElementById('sms-body');
+  if (!filteredSMS.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:30px;font-family:var(--mono);font-size:0.75rem">${allSMS.length ? 'No matches' : 'Load a .db file above'}</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = filteredSMS.slice(0,500).map((s,i) => {
+    const dir = s.type===2 ? `<span style="color:var(--yellow);font-family:var(--mono);font-size:0.68rem">▲ SENT</span>` : `<span style="color:var(--blue);font-family:var(--mono);font-size:0.68rem">▼ RECV</span>`;
+    const dt = s.date ? s.date.toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}) : '—';
+    let body = esc(s.body);
+    if (q) body = body.replace(new RegExp(`(${escRe(q)})`, 'gi'), '<mark>$1</mark>');
+    return `<tr><td class="mono" style="color:var(--text3)">${i+1}</td><td>${dir}</td><td class="mono" style="color:var(--green)">${esc(s.address)}</td><td class="mono" style="color:var(--text2);font-size:0.68rem;white-space:nowrap">${dt}</td><td class="trunc">${body}</td><td class="mono" style="color:var(--text3)">${s.thread}</td></tr>`;
+  }).join('');
+  if (filteredSMS.length > 500) tbody.innerHTML += `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:10px;font-family:var(--mono);font-size:0.7rem">... ${filteredSMS.length-500} more rows — export to see all</td></tr>`;
+}
+
+function clearDB() {
+  allSMS = []; filteredSMS = [];
+  document.getElementById('sms-body').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:40px;font-family:var(--mono);font-size:0.75rem">Load a .db file above...</td></tr>';
+  ['s-total','s-sent','s-recv','s-contacts'].forEach(id => document.getElementById(id).textContent='0');
+  document.getElementById('filt-count').textContent = '0 results';
+  setAlert('','');
+}
+
+function exportCSV() {
+  if (!filteredSMS.length) { toast('No data'); return; }
+  const rows = [['ID','Direction','Address','DateTime_EAT','Message','Thread']];
+  filteredSMS.forEach(s => rows.push([s.id, s.type===2?'SENT':'RECEIVED', s.address, s.date?s.date.toLocaleString('en-KE',{timeZone:'Africa/Nairobi'}):'', '"'+s.body.replace(/"/g,'""')+'"', s.thread]));
+  dl('sms_'+Date.now()+'.csv', rows.map(r=>r.join(',')).join('\n'), 'text/csv');
+  toast('✓ CSV exported');
+}
+function exportJSON() {
+  if (!filteredSMS.length) { toast('No data'); return; }
+  dl('sms_'+Date.now()+'.json', JSON.stringify(filteredSMS,null,2), 'application/json');
+  toast('✓ JSON exported');
+}
+
+// ── OSINT ──
+const CARRIERS = [
+  { name:'Safaricom', color:'g', mnc:'01', mcc:'639', prefixes:['0700','0701','0702','0703','0704','0705','0706','0707','0708','0709','0710','0711','0712','0713','0714','0715','0716','0717','0718','0719','0720','0721','0722','0723','0724','0725','0726','0727','0728','0729','0740','0741','0742','0743','0744','0745','0746','0747','0748','0757','0758','0759','0768','0769','0790','0791','0792','0793','0794','0795','0796','0797','0798','0799'] },
+  { name:'Airtel Kenya', color:'r', mnc:'02', mcc:'639', prefixes:['0730','0731','0732','0733','0734','0735','0736','0737','0738','0739','0750','0751','0752','0753','0754','0755','0756','0780','0781','0782','0783','0784','0785','0786','0787','0788','0789'] },
+  { name:'Telkom Kenya', color:'b', mnc:'07', mcc:'639', prefixes:['0770','0771','0772','0773','0774','0775','0776','0777','0778','0779'] },
+  { name:'Faiba/JTL', color:'y', mnc:'05', mcc:'639', prefixes:['0747','0748'] },
+];
+
+function norm(n) {
+  n = n.replace(/\D/g,'');
+  if (n.startsWith('254') && n.length===12) n='0'+n.slice(3);
+  if (!n.startsWith('0') && n.length===9) n='0'+n;
+  return n;
+}
+function detectCarrier(n) { n=norm(n); return CARRIERS.find(c=>c.prefixes.some(p=>n.startsWith(p)))||null; }
+
+async function runOSINT() {
+  const raw = document.getElementById('osint-num').value.trim();
+  if (!raw) { toast('Enter a number'); return; }
+  const n = norm(raw);
+  if (!/^0[71]\d{8}$/.test(n)) { toast('⚠ Invalid Kenya number'); return; }
+
+  document.getElementById('osint-btn').disabled = true;
+  document.getElementById('osint-btn').innerHTML = '<span class="spin"></span> Analyzing...';
+
+  const carrier = detectCarrier(n);
+  const intl = '254'+n.slice(1);
+  const plus = '+254'+n.slice(1);
+
+  lastOSINT = {
+    raw, normalized: n, international: intl, e164: plus,
+    short9: n.slice(1), carrier: carrier?carrier.name:'Unknown',
+    mcc: carrier?carrier.mcc:'N/A', mnc: carrier?carrier.mnc:'N/A',
+    country: 'Kenya', countryCode: '+254', type: 'Mobile',
+    apiVerified: false
+  };
+
+  const key = document.getElementById('osint-key').value.trim();
+  if (key) {
+    try {
+      const res = await fetch(`https://apilayer.net/api/validate?access_key=${key}&number=${intl}&country_code=KE&format=1`);
+      const d = await res.json();
+      if (d && d.valid !== undefined) {
+        if (d.carrier) lastOSINT.carrier = d.carrier;
+        if (d.line_type) lastOSINT.lineType = d.line_type;
+        if (d.location) lastOSINT.location = d.location;
+        lastOSINT.apiVerified = true;
+        lastOSINT.valid = d.valid;
+      }
+    } catch(e) {}
+  }
+
+  renderOSINT(lastOSINT, carrier);
+  document.getElementById('osint-btn').disabled = false;
+  document.getElementById('osint-btn').innerHTML = '▶ Run Analysis';
+}
+
+function renderOSINT(d, carrier) {
+  document.getElementById('osint-result').style.display = 'block';
+  const fields = [
+    ['Local (10-digit)', d.normalized, 'g'],
+    ['International', d.international, 'b'],
+    ['E.164', d.e164, 'b'],
+    ['9-digit (short)', d.short9, ''],
+    ['Carrier', d.carrier, carrier?carrier.color:'y'],
+    ['MCC / MNC', d.mcc+' / '+d.mnc, 'y'],
+    ['Country', 'Kenya 🇰🇪', ''],
+    ['API Verified', d.apiVerified?'✓ Yes':'Local DB only', d.apiVerified?'g':'y'],
+  ];
+  if (d.lineType) fields.push(['Line Type', d.lineType, '']);
+  if (d.location) fields.push(['Location', d.location, '']);
+  document.getElementById('osint-grid').innerHTML = fields.map(([k,v,c])=>`<div class="oitem"><div class="okey">${k}</div><div class="oval ${c}">${esc(String(v))}</div></div>`).join('');
+
+  document.getElementById('carrier-detail').innerHTML = carrier
+    ? `<div class="terminal" style="margin:0"><div><span class="hl">Carrier :</span> <span class="c">${carrier.name}</span></div><div><span class="hl">MCC     :</span> <span class="c">${carrier.mcc} (Kenya)</span></div><div><span class="hl">MNC     :</span> <span class="c">${carrier.mnc}</span></div><div><span class="hl">Prefix  :</span> <span class="c">${d.normalized.slice(0,4)}XXXXXX</span></div><div class="cm"># Source: Communications Authority of Kenya</div></div>`
+    : `<div class="alert warn">Carrier not in local DB. Add a NumVerify API key for enhanced lookup.</div>`;
+
+  document.getElementById('format-vars').innerHTML = `<div class="terminal" style="margin:0">
+    <div><span class="hl">Local 10-digit :</span> <span class="c">${d.normalized}</span></div>
+    <div><span class="hl">International  :</span> <span class="c">${d.international}</span></div>
+    <div><span class="hl">E.164          :</span> <span class="c">${d.e164}</span></div>
+    <div><span class="hl">9-digit short  :</span> <span class="c">${d.short9}</span></div>
+    <div><span class="hl">M-Pesa format  :</span> <span class="c">${d.normalized}</span></div></div>`;
+
+  document.getElementById('osint-links').innerHTML = [
+    ['Truecaller', `https://www.truecaller.com/search/ke/${d.international}`],
+    ['Google Search', `https://www.google.com/search?q="${d.normalized}"+OR+"${d.e164}"+site:ke`],
+    ['PhoneInfoga (run locally)', `phoneinfoga scan -n "${d.e164}"`],
+    ['CA Kenya', 'https://www.ca.go.ke/'],
+  ].map(([l,u]) => `<div style="margin-bottom:6px"><a href="${u.startsWith('http')?u:'#'}" ${u.startsWith('http')?'target="_blank"':''} style="color:var(--blue);font-family:var(--mono);font-size:0.78rem;text-decoration:none"><span style="color:var(--text3)">→ </span>${l}</a> <span style="color:var(--text3);font-family:var(--mono);font-size:0.68rem">${esc(u.slice(0,60))}</span></div>`).join('');
+
+  toast('✓ Analysis complete');
+}
+
+function clearOSINT() { document.getElementById('osint-num').value=''; document.getElementById('osint-result').style.display='none'; lastOSINT=null; }
+function exportOSINT() { if(!lastOSINT){toast('No results');return;} dl('osint_'+lastOSINT.normalized+'_'+Date.now()+'.json',JSON.stringify(lastOSINT,null,2),'application/json'); toast('✓ Exported'); }
+
+// ── Kali Tools ──
+const TOOLS = [
+  { name:'adb', cat:'forensics', desc:'Android Debug Bridge — extract SMS databases and files from Android devices.',
+    cmds:[['Install','sudo apt install -y adb'],['List devices','adb devices'],['Root shell','adb root && adb shell'],['Pull SMS DB','adb pull /data/data/com.android.providers.telephony/databases/mmssms.db ./mmssms.db'],['Pull contacts','adb pull /data/data/com.android.providers.contacts/databases/contacts2.db .'],['Full backup','adb backup -all -f full_backup.ab']]},
+  { name:'sqlite3', cat:'forensics', desc:'Query Android SMS databases directly from the Kali terminal.',
+    cmds:[['Open DB','sqlite3 mmssms.db'],['List tables','.tables'],['All SMS','SELECT address, datetime(date/1000,"unixepoch","localtime"), body FROM sms ORDER BY date DESC;'],['Sent only','SELECT address,body FROM sms WHERE type=2;'],['Received only','SELECT address,body FROM sms WHERE type=1;'],['Search number','SELECT * FROM sms WHERE address LIKE "%0712%";'],['Export CSV','.mode csv\n.output sms.csv\nSELECT * FROM sms;\n.quit']]},
+  { name:'bulk_extractor', cat:'forensics', desc:'Scans files for phone numbers, emails, SMS artifacts automatically.',
+    cmds:[['Install','sudo apt install -y bulk-extractor'],['Scan DB','bulk_extractor -o out/ mmssms.db'],['View phones found','cat out/telephone.txt'],['View SMS','cat out/sms.txt']]},
+  { name:'autopsy', cat:'forensics', desc:'Full digital forensics GUI — timeline, keyword search, SMS analysis.',
+    cmds:[['Install','sudo apt install -y autopsy'],['Launch','autopsy'],['Note','# Opens at http://localhost:9999']]},
+  { name:'phoneinfoga', cat:'osint', desc:'Advanced phone OSINT — carrier, reputation, social media footprint.',
+    cmds:[['Install','go install github.com/sundowndev/phoneinfoga/v2/cmd/phoneinfoga@latest'],['Scan','phoneinfoga scan -n "+254712345678"'],['Web UI','phoneinfoga serve -p 8080'],['JSON output','phoneinfoga scan -n "+254712345678" --output json']]},
+  { name:'maltego', cat:'osint', desc:'Visual OSINT — map relationships between numbers, people, social profiles.',
+    cmds:[['Install','sudo apt install -y maltego'],['Launch','maltego'],['Note','# Use PhoneTransform entity with +254 number']]},
+  { name:'wireshark', cat:'network', desc:'Packet analyzer — inspect SMS-over-IP and SMPP traffic on local networks.',
+    cmds:[['Install','sudo apt install -y wireshark'],['Launch','sudo wireshark'],['CLI capture','sudo tshark -i wlan0 -w capture.pcap'],['Filter SMPP','sudo tshark -i wlan0 -Y "smpp"']]},
+  { name:'nmap', cat:'network', desc:'Network scanner — find SMS gateways and SMPP services on authorized networks.',
+    cmds:[['Install','sudo apt install -y nmap'],['Scan network','nmap -sV 192.168.0.0/24'],['SMS gateway ports','nmap -p 2775,7777 --script smpp-info <target>']]},
+  { name:'andriller', cat:'forensics', desc:'Android forensics tool — extracts SMS, WhatsApp, call logs from backups.',
+    cmds:[['Install','pip3 install andriller'],['Launch GUI','python3 -m andriller'],['ADB mode','python3 -m andriller --adb']]},
+  { name:'scrcpy', cat:'mobile', desc:'Mirror & record Android screen from Kali for live SMS monitoring.',
+    cmds:[['Install','sudo apt install -y scrcpy'],['Mirror','scrcpy'],['Record','scrcpy --record screen.mp4']]},
+  { name:'hashcat', cat:'crypto', desc:'Crack encrypted Android backup passwords to unlock .ab files.',
+    cmds:[['Install','sudo apt install -y hashcat'],['Crack backup','hashcat -m 13600 backup.hash wordlist.txt'],['Show result','hashcat -m 13600 backup.hash --show']]},
+  { name:'foremost', cat:'forensics', desc:'File carver — recover deleted SMS data from raw disk images.',
+    cmds:[['Install','sudo apt install -y foremost'],['Carve image','foremost -i disk.img -o recovered/'],['View results','ls recovered/']]},
+];
+
+function renderTools() {
+  document.getElementById('tool-grid').innerHTML = TOOLS.map((t,i) => {
+    const catColor = {forensics:'g',osint:'b',network:'y',mobile:'g',crypto:'r'}[t.cat]||'g';
+    return `<div class="tool-card" id="tc-${i}" onclick="toggleTool(${i})">
+      <div class="tool-top"><div class="tool-name">${t.name}</div><span class="sec-badge ${catColor}" style="margin-left:auto">${t.cat}</span></div>
+      <div class="tool-desc">${t.desc}</div>
+      <div class="tool-body">
+        ${t.cmds.map(([label,cmd])=>`<div style="margin-bottom:10px"><div style="font-family:var(--mono);font-size:0.62rem;color:var(--text3);margin-bottom:4px">${label}</div><div class="terminal" style="padding:8px 12px"><button class="copy-btn" onclick="event.stopPropagation();copyText(this.parentElement.querySelector('.c').textContent)">copy</button><span class="p">$ </span><span class="c">${esc(cmd)}</span></div></div>`).join('')}
+        <button class="btn btn-o" style="font-size:0.68rem;padding:5px 12px;margin-top:4px" onclick="event.stopPropagation();addToolToReport(${i})">+ Add to Report</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderTools();
+function toggleTool(i) { document.getElementById('tc-'+i).classList.toggle('open'); }
+
+// ── Report ──
+function addToReport(type) {
+  if (type==='osint' && lastOSINT) { reportSections.push({type:'osint',data:{...lastOSINT}}); renderRSections(); toast('✓ Added to report'); }
+}
+function addToolToReport(i) { reportSections.push({type:'tool',data:TOOLS[i]}); renderRSections(); toast('✓ Added to report'); }
+function renderRSections() {
+  document.getElementById('report-sections').innerHTML = reportSections.map((s,i)=>{
+    if (s.type==='osint') return `<div class="card"><div class="card-label">OSINT — ${s.data.normalized} <button class="btn btn-r" style="padding:2px 8px;font-size:0.62rem;float:right" onclick="rsDel(${i})">✕</button></div><div class="terminal" style="margin:0">${Object.entries(s.data).map(([k,v])=>`<div><span class="hl">${k}:</span> <span class="c">${esc(String(v))}</span></div>`).join('')}</div></div>`;
+    if (s.type==='tool') return `<div class="card"><div class="card-label">Tool: ${s.data.name} <button class="btn btn-r" style="padding:2px 8px;font-size:0.62rem;float:right" onclick="rsDel(${i})">✕</button></div><div style="font-size:0.8rem;color:var(--text2)">${s.data.desc}</div></div>`;
+    return '';
+  }).join('');
+}
+function rsDel(i) { reportSections.splice(i,1); renderRSections(); }
+
+function generateReport() {
+  const ref = document.getElementById('r-case').value||'KE-SMS-'+Date.now();
+  const inv = document.getElementById('r-inv').value||'Unknown';
+  const date = document.getElementById('r-date').value||new Date().toISOString().slice(0,10);
+  const notes = document.getElementById('r-notes').value||'';
+  const lines = [
+    '='.repeat(50),'KENYA SMS INTELLIGENCE REPORT','='.repeat(50),
+    `Case Reference : ${ref}`,`Investigator   : ${inv}`,`Date           : ${date}`,`Generated      : ${new Date().toISOString()}`,
+    '','--- NOTES ---',notes,'',
+    '--- FORENSICS SUMMARY ---',
+    `Total Parsed : ${allSMS.length}`,`Sent         : ${allSMS.filter(s=>s.type===2).length}`,`Received     : ${allSMS.filter(s=>s.type===1).length}`,
+    '','--- ADDED SECTIONS ---',
+    ...reportSections.map(s=>JSON.stringify(s.data,null,2)),
+    '','--- SMS SAMPLE (first 200 filtered) ---',
+    ...filteredSMS.slice(0,200).map(s=>`[${s.type===2?'SENT':'RECV'}] ${s.address} | ${s.date?s.date.toISOString():''} | ${s.body.slice(0,120)}`)
+  ];
+  dl(`${ref}_report.txt`, lines.join('\n'), 'text/plain');
+  toast('✓ Report downloaded');
+}
+
+// ── Helpers ──
+function setAlert(type, msg) {
+  const el = document.getElementById('alert-box');
+  if (!type) { el.innerHTML=''; return; }
+  const cls = {ok:'ok',err:'err',warn:'warn',info:'info'}[type]||'info';
+  el.innerHTML = `<div class="alert ${cls}">${msg}</div>`;
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+function dl(name, content, mime) { const a=document.createElement('a'); a.href='data:'+mime+';charset=utf-8,'+encodeURIComponent(content); a.download=name; a.click(); }
+function copyBlock(btn) { const lines=btn.parentElement.querySelectorAll('.c'); copyText([...lines].map(l=>l.textContent).join('\n')); }
+function copyText(t) { navigator.clipboard.writeText(t).then(()=>toast('✓ Copied')).catch(()=>toast('Copy failed')); }
+function toast(msg) { const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),2600); }
+
+document.getElementById('r-date').value = new Date().toISOString().slice(0,10);
+</script>
+</body>
+</html>
